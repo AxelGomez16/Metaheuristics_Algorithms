@@ -1,7 +1,7 @@
 """Run a small Grey Wolf Optimizer experiment."""
 
 from metaheuristics_algorithms.bioinspired import GreyWolfOptimizer
-from scripts.examples.objective_functions_problems import rastrigin
+from scripts.examples.classical_optimization_problems.continuous import rastrigin
 
 
 def main() -> None:
