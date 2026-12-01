@@ -88,10 +88,9 @@ def ga_mean_convergence_runs() -> pd.DataFrame:
     f"Rastrigin ({number_of_dimensions}D)"
   )
 
-  # convergence_statistics.to_csv(r"E:\GitHub\MSC\Tesis\mcs_cryptography\scripts\Metaheuristics_Algorithms\copilot\out\convergence_statistics.csv", index=False)
-
+  # convergence_statistics.to_csv(r".\convergence_statistics.csv", index=False)
   # convergence_results = build_algorithm_results_table(convergence_statistics=convergence_statistics)
-  # convergence_results.to_csv(r"E:\GitHub\MSC\Tesis\mcs_cryptography\scripts\Metaheuristics_Algorithms\copilot\out\convergence_results.csv", index=False)
+  # convergence_results.to_csv(r".\convergence_results.csv", index=False)
 
   plot_algorithm_convergence_statistics(
     convergence_statistics=convergence_statistics,

@@ -69,15 +69,18 @@ def main() -> None:
     f"Rastrigin ({NUMBER_OF_DIMENSIONS}D)"
   )
 
-  # convergence_statistics.to_csv(r"E:\GitHub\MSC\Tesis\mcs_cryptography\scripts\Metaheuristics_Algorithms\copilot\out\convergence_statistics.csv", index=False)
+  # convergence_statistics.to_csv(r".\convergence_statistics.csv", index=False)
   # convergence_results = build_algorithm_results_table(convergence_statistics=convergence_statistics)
-  # convergence_results.to_csv(r"E:\GitHub\MSC\Tesis\mcs_cryptography\scripts\Metaheuristics_Algorithms\copilot\out\convergence_results.csv", index=False)
+  # convergence_results.to_csv(r".\convergence_results.csv", index=False)
 
   plot_algorithm_convergence_statistics(
     convergence_statistics=convergence_statistics,
     title=f"Convergence Comparison on the {NUMBER_OF_DIMENSIONS}D Rastrigin Function",
     x_axis_label="Iteration",
     y_axis_label="Mean best-so-far objective value",
+    output_dir=r"E:\GitHub\MSC\Tesis\mcs_cryptography\latex\Article-Comparative_Study_of_GA_SA_GA-SA\figures",
+    filename="rastrigin_benchmark",
+    save_plot=False
   )
 
 

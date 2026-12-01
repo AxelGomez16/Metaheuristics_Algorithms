@@ -10,12 +10,12 @@ from typing import Literal
 from matplotlib.figure import Figure
 
 
-# plt.rcParams.update({
-#   "pgf.texsystem": "pdflatex",
-#   "font.family": "serif",
-#   "text.usetex": True,
-#   "pgf.rcfonts": False,
-# })
+plt.rcParams.update({
+  "pgf.texsystem": "pdflatex",
+  "font.family": "serif",
+  "text.usetex": True,
+  "pgf.rcfonts": False,
+})
 
 
 def _save_figure(
@@ -33,6 +33,7 @@ def plot_single_convergence_by_iteration(
   title: str = "Optimization Convergence",
   logarithmic_scale: bool = False,
   output_dir: str | Path | None = None,
+  save_plot: bool = False,
 ) -> Figure:
   """Display convergence and export PGF, PDF, and PNG if output_dir exists."""
 
@@ -59,8 +60,10 @@ def plot_single_convergence_by_iteration(
     axis.set_yscale("log")
   axis.grid(True, which="major", linestyle=":", linewidth=0.7, alpha=0.6)
   figure.tight_layout()
-  # _save_figure(figure, output_dir, "single_convergence")
   plt.show()
+
+  if save_plot and output_dir is not None:
+    _save_figure(figure, output_dir, "single_convergence")
 
   return figure
 
@@ -72,6 +75,7 @@ def plot_multiple_convergence_by_iteration(
   title: str = "Optimization Convergence",
   logarithmic_scale: bool = False,
   output_dir: str | Path | None = None,
+  save_plot: bool = False,
 ) -> Figure:
   """Display run histories and export PGF, PDF, and PNG if output_dir exists."""
 
@@ -103,8 +107,10 @@ def plot_multiple_convergence_by_iteration(
   axis.grid(True, which="major", linestyle=":", linewidth=0.7, alpha=0.6)
   axis.legend()
   figure.tight_layout()
-  # _save_figure(figure, output_dir, "multiple_convergence")
   plt.show()
+
+  if save_plot and output_dir is not None:
+    _save_figure(figure, output_dir, "multiple_convergence")
 
   return figure
 
@@ -216,6 +222,7 @@ def plot_algorithm_convergence_statistics(
   y_axis_label: str = "Best-so-far fitness",
   output_dir: str | Path | None = None,
   filename: str = "convergence_comparison",
+  save_plot: bool = False,
 ) -> Figure:
   """Plot mean convergence and standard-deviation bands from a DataFrame."""
   # TODO: Store objective-evaluation counts for fair GA/SA comparisons.
@@ -281,7 +288,9 @@ def plot_algorithm_convergence_statistics(
   axis.grid(True, which="major", linestyle=":", linewidth=0.7, alpha=0.6)
   axis.legend()
   figure.tight_layout()
-  _save_figure(figure, output_dir, filename)
   plt.show()
+
+  if save_plot and output_dir is not None:
+    _save_figure(figure, output_dir, filename)
 
   return figure
