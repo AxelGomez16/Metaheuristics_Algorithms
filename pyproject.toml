@@ -7,7 +7,7 @@ name = "metaheuristics-algorithms"
 version = "0.1.0"
 description = "Metaheuristics algorithms and runnable examples"
 requires-python = ">=3.10"
-dependencies = ["numpy", "matplotlib", "plotly"]
+dependencies = ["numpy", "matplotlib", "pandas", "plotly"]
 
 [tool.setuptools.packages.find]
 where = ["src", "."]
