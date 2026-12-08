@@ -10,12 +10,12 @@ from typing import Literal
 from matplotlib.figure import Figure
 
 
-plt.rcParams.update({
-  "pgf.texsystem": "pdflatex",
-  "font.family": "serif",
-  "text.usetex": True,
-  "pgf.rcfonts": False,
-})
+# plt.rcParams.update({
+#   "pgf.texsystem": "pdflatex",
+#   "font.family": "serif",
+#   "text.usetex": True,
+#   "pgf.rcfonts": False,
+# })
 
 
 def _save_figure(
