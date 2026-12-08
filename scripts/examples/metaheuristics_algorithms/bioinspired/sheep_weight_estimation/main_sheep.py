@@ -73,8 +73,8 @@ class SheepWeightEstimator:
     ) -> pd.Series:
     """Estimate body weight using seven coefficients and seven exponents."""
 
-    if len(parameters) != 14:
-      raise ValueError("parameters must contain 7 coefficients followed by 7 exponents")
+    if len(parameters) != 7:
+      raise ValueError("parameters must contain 7 coefficients")
     if not self.is_columns_exist(biometric_values, list(KINECT_FEATURES.values())):
       raise ValueError("biometric_values must have shape (number_of_sheep, 7)")
 
@@ -87,13 +87,13 @@ class SheepWeightEstimator:
     ASCK = biometric_values[KINECT_FEATURES["ASCK"]]
 
     bwe_values_ = (
-      parameters[0] * np.power(HWK, parameters[7]) +
-      parameters[1] * np.power(RHK, parameters[8]) +
-      parameters[2] * np.power(BLK, parameters[9]) +
-      parameters[3] * np.power(BDLK, parameters[10]) +
-      parameters[4] * np.power(BTLK, parameters[11]) +
-      parameters[5] * np.power(GSCK, parameters[12]) +
-      parameters[6] * np.power(ASCK, parameters[13])
+      parameters[0] * HWK + # np.power(HWK, parameters[7]) +
+      parameters[1] * RHK + # np.power(RHK, parameters[8]) +
+      parameters[2] * BLK + # np.power(BLK, parameters[9]) +
+      parameters[3] * BDLK + # np.power(BDLK, parameters[10]) +
+      parameters[4] * BTLK + # np.power(BTLK, parameters[11]) +
+      parameters[5] * GSCK + # np.power(GSCK, parameters[12]) +
+      parameters[6] * ASCK # np.power(ASCK, parameters[13])
     )
 
     return pd.Series(bwe_values_)
@@ -102,7 +102,7 @@ class SheepWeightEstimator:
 
   def run_sheep_gwo(self) -> GreyWolfOptimizer:
     # coefficients a1-a7 in [0, 1], exponents a8-a14 in [0, 5].
-    space_search = [[0.0, 1.0] for _ in range(7)] + [[0.0, 5.0] for _ in range(7)]
+    space_search = [[0.0, 1.0] for _ in range(7)] # + [[0.0, 5.0] for _ in range(7)]
 
     gwo = GreyWolfOptimizer(
       fitness_function=self.fitness_function,
@@ -116,7 +116,7 @@ class SheepWeightEstimator:
     best_parameters = np.asarray(gwo.best_position, dtype=float)
     # print(f"Measurements used: {len(self.data)}")
     print("Best coefficients (a1-a7):", best_parameters[:7].tolist())
-    print("Best exponents (a8-a14):", best_parameters[7:].tolist())
+    # print("Best exponents (a8-a14):", best_parameters[7:].tolist())
     print("Best fitness value:", gwo.best_fitness)
 
     return gwo
