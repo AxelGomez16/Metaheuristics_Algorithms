@@ -10,22 +10,20 @@ from typing import Literal
 from matplotlib.figure import Figure
 
 
-# plt.rcParams.update({
-#   "pgf.texsystem": "pdflatex",
-#   "font.family": "serif",
-#   "text.usetex": True,
-#   "pgf.rcfonts": False,
-# })
-
-
-def _save_figure(
+def _save_latex_figure(
   figure: Figure,
   output_dir: str | Path | None,
   filename: str,
 ) -> None:
   if output_dir is not None and Path(output_dir).is_dir():
-    for extension in ("pgf", "pdf", "png"):
-      figure.savefig(Path(output_dir) / f"{filename}.{extension}", dpi=300)
+    with plt.rc_context({
+      "pgf.texsystem": "pdflatex",
+      "font.family": "serif",
+      "text.usetex": True,
+      "pgf.rcfonts": False,
+    }):
+      for extension in ("pgf", "pdf", "png"):
+        figure.savefig(Path(output_dir) / f"{filename}.{extension}", dpi=300)
 
 
 def plot_single_convergence_by_iteration(
@@ -33,7 +31,7 @@ def plot_single_convergence_by_iteration(
   title: str = "Optimization Convergence",
   logarithmic_scale: bool = False,
   output_dir: str | Path | None = None,
-  save_plot: bool = False,
+  save_latex_plot: bool = False,
 ) -> Figure:
   """Display convergence and export PGF, PDF, and PNG if output_dir exists."""
 
@@ -62,8 +60,8 @@ def plot_single_convergence_by_iteration(
   figure.tight_layout()
   plt.show()
 
-  if save_plot and output_dir is not None:
-    _save_figure(figure, output_dir, "single_convergence")
+  if save_latex_plot and output_dir is not None:
+    _save_latex_figure(figure, output_dir, "single_convergence")
 
   return figure
 
@@ -75,7 +73,7 @@ def plot_multiple_convergence_by_iteration(
   title: str = "Optimization Convergence",
   logarithmic_scale: bool = False,
   output_dir: str | Path | None = None,
-  save_plot: bool = False,
+  save_latex_plot: bool = False,
 ) -> Figure:
   """Display run histories and export PGF, PDF, and PNG if output_dir exists."""
 
@@ -109,8 +107,8 @@ def plot_multiple_convergence_by_iteration(
   figure.tight_layout()
   plt.show()
 
-  if save_plot and output_dir is not None:
-    _save_figure(figure, output_dir, "multiple_convergence")
+  if save_latex_plot and output_dir is not None:
+    _save_latex_figure(figure, output_dir, "multiple_convergence")
 
   return figure
 
@@ -222,7 +220,7 @@ def plot_algorithm_convergence_statistics(
   y_axis_label: str = "Best-so-far fitness",
   output_dir: str | Path | None = None,
   filename: str = "convergence_comparison",
-  save_plot: bool = False,
+  save_latex_plot: bool = False,
 ) -> Figure:
   """Plot mean convergence and standard-deviation bands from a DataFrame."""
   # TODO: Store objective-evaluation counts for fair GA/SA comparisons.
@@ -290,7 +288,7 @@ def plot_algorithm_convergence_statistics(
   figure.tight_layout()
   plt.show()
 
-  if save_plot and output_dir is not None:
-    _save_figure(figure, output_dir, filename)
+  if save_latex_plot and output_dir is not None:
+    _save_latex_figure(figure, output_dir, filename)
 
   return figure

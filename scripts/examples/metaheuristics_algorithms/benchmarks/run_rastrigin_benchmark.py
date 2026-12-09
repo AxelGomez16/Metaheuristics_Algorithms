@@ -80,7 +80,7 @@ def main() -> None:
     y_axis_label="Mean best-so-far objective value",
     output_dir=r"E:\GitHub\MSC\Tesis\mcs_cryptography\latex\Article-Comparative_Study_of_GA_SA_GA-SA\figures",
     filename="rastrigin_benchmark",
-    save_plot=False
+    save_latex_plot=False
   )
 
 
