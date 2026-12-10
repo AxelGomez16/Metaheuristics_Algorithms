@@ -228,9 +228,7 @@ if __name__ == "__main__":
   # Article-Bio_Inspired_Metaheuristics/figures/Results
   compare_gwo_pso_convergence_runs(
     n_runs=5,
-    ##save_plot=False,
-    ##output_dir=None,
-    save_plot=True,
-    output_dir=r"D:\Programacion\Proyectos\ProyectoTopico2IA\Article-Bio_Inspired_Metaheuristics\figures\Results",
+    save_plot=False,
+    output_dir=None
   )
 
