@@ -1,7 +1,4 @@
-"""Benchmark GA, SA, and GA+SA on Rastrigin.
-
-Currently, only GA is implemented in this benchmark.
-"""
+"""Benchmark GA, SA, and GA+SA on Rastrigin."""
 
 from metaheuristics_algorithms.bioinspired import GeneticAlgorithm
 
@@ -29,6 +26,13 @@ def run_ga(run: int) -> list[float | int]:
     mode="minimize",
     seed=SEED + run,
   ).start()
+
+  if algorithm.best_position is None:
+    raise RuntimeError("Genetic Algorithm did not produce a best position")
+  print(
+    f"Rastrigin run {run + 1}: fitness={algorithm.best_fitness}, "
+    f"solution={algorithm.best_position}"
+  )
 
   return algorithm.fitness_history
 
