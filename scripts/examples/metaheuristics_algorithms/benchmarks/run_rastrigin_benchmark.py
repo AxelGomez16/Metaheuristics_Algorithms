@@ -1,5 +1,6 @@
 """Benchmark GA, SA, and GA+SA on Rastrigin."""
 
+import random
 from metaheuristics_algorithms.bioinspired import GeneticAlgorithm
 
 from scripts.examples.classical_optimization_problems.continuous import rastrigin
@@ -11,9 +12,11 @@ from visualization.plot_convergence_results import (
 )
 
 SEED = 42
-NUMBER_OF_RUNS = 5
-NUMBER_OF_DIMENSIONS = 10
+NUMBER_OF_RUNS = 100
+NUMBER_OF_DIMENSIONS = 30
 
+#         problem algorithm      mean      worst      best       std
+# Rastrigin (30D)        GA 78.497996 101.834259 53.245306 10.481775
 
 def run_ga(run: int) -> list[float | int]:
   """Run GA on Rastrigin per iteration."""
@@ -21,10 +24,10 @@ def run_ga(run: int) -> list[float | int]:
   algorithm = GeneticAlgorithm(
     fitness_function=rastrigin,
     space_search=[[-5.12, 5.12] for _ in range(NUMBER_OF_DIMENSIONS)],
-    population_size=20,
-    max_iterations=150,
+    population_size=1000,  #random.randint(1000, 2000),
+    max_iterations=1000,
     mode="minimize",
-    seed=SEED + run,
+    seed=random.randint(1, 100000000),
   ).start()
 
   if algorithm.best_position is None:
@@ -73,18 +76,18 @@ def main() -> None:
     f"Rastrigin ({NUMBER_OF_DIMENSIONS}D)"
   )
 
-  # convergence_statistics.to_csv(r".\convergence_statistics.csv", index=False)
-  # convergence_results = build_algorithm_results_table(convergence_statistics=convergence_statistics)
-  # convergence_results.to_csv(r".\convergence_results.csv", index=False)
+  convergence_results = build_algorithm_results_table(convergence_statistics=convergence_statistics)
+  print("\n=== Final Comparison Table ===")
+  print(convergence_results.to_string(index=False))
 
   plot_algorithm_convergence_statistics(
     convergence_statistics=convergence_statistics,
-    title=f"Convergence Comparison on the {NUMBER_OF_DIMENSIONS}D Rastrigin Function",
-    x_axis_label="Iteration",
-    y_axis_label="Mean best-so-far objective value",
-    output_dir=r"E:\GitHub\MSC\Tesis\mcs_cryptography\latex\Article-Comparative_Study_of_GA_SA_GA-SA\figures",
+    title=f"Convergencia en la función Rastrigin de {NUMBER_OF_DIMENSIONS}D",
+    x_axis_label="Iteraciones",
+    y_axis_label="Valor medio de la función objetivo",
+    output_dir=r"E:\GitHub\MSC\Tesis\mcs_cryptography\scripts\Metaheuristics_Algorithms\scripts\examples\metaheuristics_algorithms\benchmarks\runs\rastrigin",
     filename="rastrigin_benchmark",
-    save_latex_plot=False
+    save_latex_plot=True
   )
 
 

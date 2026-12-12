@@ -88,6 +88,10 @@ def ga_mean_convergence_runs() -> pd.DataFrame:
     f"Rastrigin ({number_of_dimensions}D)"
   )
 
+  convergence_results = build_algorithm_results_table(convergence_statistics=convergence_statistics)
+  print("\n=== Final Comparison Table ===")
+  print(convergence_results.to_string(index=False))
+
   # convergence_statistics.to_csv(r".\convergence_statistics.csv", index=False)
   # convergence_results = build_algorithm_results_table(convergence_statistics=convergence_statistics)
   # convergence_results.to_csv(r".\convergence_results.csv", index=False)

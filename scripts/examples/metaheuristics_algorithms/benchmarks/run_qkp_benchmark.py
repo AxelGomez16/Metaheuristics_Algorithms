@@ -1,5 +1,6 @@
 """Benchmark GA, SA, and GA+SA on a quadratic knapsack problem."""
 
+import random
 from pathlib import Path
 
 from metaheuristics_algorithms.bioinspired import GeneticAlgorithm
@@ -7,12 +8,13 @@ from scripts.examples.metaheuristics_algorithms.benchmarks.QKP_data.load_qkp_dat
   load_qkp_data,
 )
 from visualization.plot_convergence_results import (
+  build_algorithm_results_table,
   calculate_algorithm_convergence_statistics,
   plot_algorithm_convergence_statistics,
 )
 
 SEED = 42
-NUMBER_OF_RUNS = 5
+NUMBER_OF_RUNS = 100
 
 # Items weights.
 # QKP_WEIGHTS = [2, 3, 4, 5]
@@ -58,10 +60,10 @@ def run_ga(run: int) -> list[float]:
   algorithm = GeneticAlgorithm(
     fitness_function=qkp_fitness,
     space_search=[[0.0, 1.0] for _ in QKP_WEIGHTS],
-    population_size=20,
-    max_iterations=1000,
+    population_size=200,
+    max_iterations=200,
     mode="maximize",
-    seed=SEED + run,
+    seed=random.randint(1, 100000000),
   ).start()
   if algorithm.best_position is None:
     raise RuntimeError("Genetic Algorithm did not produce a best position")
@@ -102,11 +104,18 @@ def main() -> None:
   )
   convergence_statistics["problem"] = qkp_data.name
 
+  convergence_results = build_algorithm_results_table(convergence_statistics=convergence_statistics)
+  print("\n=== Final Comparison Table ===")
+  print(convergence_results.to_string(index=False))
+
   plot_algorithm_convergence_statistics(
     convergence_statistics=convergence_statistics,
-    title=f"Convergence Comparison on QKP ({qkp_data.name})",
-    x_axis_label="Iteration",
-    y_axis_label="Mean best-so-far objective value",
+    title=f"Convergencia del QKP ({qkp_data.name})",
+    x_axis_label="Iteraciones",
+    y_axis_label="Valor medio de la función objetivo",
+    output_dir=r"E:\GitHub\MSC\Tesis\mcs_cryptography\scripts\Metaheuristics_Algorithms\scripts\examples\metaheuristics_algorithms\benchmarks\runs\qkp",
+    filename="qkp_benchmark",
+    save_latex_plot=True
   )
 
 

@@ -1,18 +1,19 @@
 """Benchmark GA, SA, and GA+SA on a traveling salesman problem."""
 
 from pathlib import Path
-
+import random
 from metaheuristics_algorithms.bioinspired import GeneticAlgorithm
 from scripts.examples.metaheuristics_algorithms.benchmarks.TSP_data.load_tsp_data import (
   load_tsp_matrix,
 )
 from visualization.plot_convergence_results import (
+  build_algorithm_results_table,
   calculate_algorithm_convergence_statistics,
   plot_algorithm_convergence_statistics,
 )
 
 SEED = 42
-NUMBER_OF_RUNS = 5
+NUMBER_OF_RUNS = 100
 
 # EXAMPLE_DISTANCES = [
 #   [0, 2, 9, 10],
@@ -46,10 +47,10 @@ def run_ga(run: int) -> list[float]:
   algorithm = GeneticAlgorithm(
     fitness_function=tsp_fitness,
     space_search=[[0.0, 1.0] for _ in TSP_DISTANCES],
-    population_size=20,
-    max_iterations=150,
+    population_size=1000,
+    max_iterations=1000,
     mode="minimize",
-    seed=SEED + run,
+    seed=random.randint(1, 100000000),
   ).start()
   if algorithm.best_position is None:
     raise RuntimeError("Genetic Algorithm did not produce a best position")
@@ -90,11 +91,19 @@ def main() -> None:
     optimization_mode="minimize",
   )
   convergence_statistics["problem"] = TSP_DISTANCES.name
+
+  convergence_results = build_algorithm_results_table(convergence_statistics=convergence_statistics)
+  print("\n=== Final Comparison Table ===")
+  print(convergence_results.to_string(index=False))
+
   plot_algorithm_convergence_statistics(
     convergence_statistics=convergence_statistics,
-    title=f"Convergence Comparison on {TSP_DISTANCES.name}",
-    x_axis_label="Iteration",
-    y_axis_label="Mean best-so-far objective value",
+    title=f"Convergencia del TSP en {TSP_DISTANCES.name}",
+    x_axis_label="Iteraciones",
+    y_axis_label="Valor medio de la función objetivo",
+    output_dir=r"E:\GitHub\MSC\Tesis\mcs_cryptography\scripts\Metaheuristics_Algorithms\scripts\examples\metaheuristics_algorithms\benchmarks\runs\tsp",
+    filename="tsp_benchmark",
+    save_latex_plot=True
   )
 
 

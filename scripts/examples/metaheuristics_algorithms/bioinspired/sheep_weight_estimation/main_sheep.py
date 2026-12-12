@@ -219,7 +219,7 @@ def compare_gwo_pso_convergence_runs(
     y_axis_label="Mean best-so-far RMSE (kg)",
     output_dir=output_dir,
     filename="gwo_pso_convergence",
-    save_plot=save_plot,
+    save_latex_plot=save_plot,
   )
   return convergence_statistics, results_table
 

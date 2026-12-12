@@ -286,9 +286,10 @@ def plot_algorithm_convergence_statistics(
   axis.grid(True, which="major", linestyle=":", linewidth=0.7, alpha=0.6)
   axis.legend()
   figure.tight_layout()
-  plt.show()
 
   if save_latex_plot and output_dir is not None:
     _save_latex_figure(figure, output_dir, filename)
+
+  plt.show()
 
   return figure
