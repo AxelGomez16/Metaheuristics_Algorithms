@@ -2,6 +2,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import random
 
 from metaheuristics_algorithms.bioinspired import (
   ArtificialBeeColony,
@@ -13,6 +14,14 @@ from visualization.plot_convergence_results import (
   build_algorithm_results_table,
   calculate_algorithm_convergence_statistics,
   plot_algorithm_convergence_statistics,
+)
+
+from visualization.plot_run_analysis import (
+  plot_coefficients,
+  plot_exploration_exploitation,
+  plot_final_boxplot,
+  plot_median_iqr,
+  print_statistical_tests,
 )
 
 KINECT_FEATURES = {
@@ -275,10 +284,44 @@ def compare_gwo_pso_csa_abc_convergence_runs(
   return convergence_statistics, results_table
 
 
-if __name__ == "__main__":
-  compare_gwo_pso_csa_abc_convergence_runs(
-    n_runs=5,
-    save_plot=False,
-    output_dir=None,
-  )
 
+def analyze_gwo_pso_csa_runs(n_runs: int = 30) -> None:
+  """Run GWO, PSO and CSA several times, save the data and plot the analysis."""
+  output_dir = Path(__file__).resolve().parent / "results"
+  output_dir.mkdir(exist_ok=True)
+  estimator = SheepWeightEstimator()
+  history, final = [], []
+
+  for run in range(n_runs):
+    seed = 42 + run
+    random.seed(seed)  # GWO uses the global random generator
+    results = {
+      "GWO": estimator.run_sheep_gwo(),
+      "PSO": estimator.run_sheep_pso(seed=seed),
+      "CSA": estimator.run_sheep_csa(seed=seed),
+      "ABC": estimator.run_sheep_abc(seed=seed),
+    }
+    for name, result in results.items():
+      is_abc = name == "ABC"
+      populations = result.population_history if is_abc else result.population_history[1:]
+      for iteration, (best, population) in enumerate(zip(result.fitness_history, populations), 1):
+        positions = np.array(population)
+        diversity = np.abs(np.median(positions, axis=0) - positions).mean()
+        history.append([name, run, iteration, 20 + 40 * iteration if is_abc else 20 * (iteration + 1), best, diversity])
+      final.append([name, run, result.best_fitness, *result.best_position])
+    print(f"=== Run {run + 1}/{n_runs} done ===")
+
+  history = pd.DataFrame(history, columns=["algorithm", "run", "iteration", "evaluations", "rmse", "diversity"])
+  final = pd.DataFrame(final, columns=["algorithm", "run", "rmse"] + [f"a{i}" for i in range(1, 8)])
+  history.to_csv(output_dir / "history.csv", index=False)
+  final.to_csv(output_dir / "final.csv", index=False)
+
+  plot_median_iqr(history, output_dir)
+  plot_final_boxplot(final, output_dir)
+  plot_exploration_exploitation(history, output_dir)
+  plot_coefficients(final, list(KINECT_FEATURES), output_dir)
+  print_statistical_tests(final)
+
+
+if __name__ == "__main__":
+  analyze_gwo_pso_csa_runs(n_runs=30)
