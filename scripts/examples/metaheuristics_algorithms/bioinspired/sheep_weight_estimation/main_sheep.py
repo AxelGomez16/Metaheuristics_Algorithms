@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from metaheuristics_algorithms.bioinspired import (
+  ArtificialBeeColony,
   CrowSearchAlgorithm,
   GreyWolfOptimizer,
   ParticleSwarmOptimization,
@@ -169,6 +170,18 @@ class SheepWeightEstimator:
 
     return csa
 
+  def run_sheep_abc(self, seed: int | None = None) -> ArtificialBeeColony:
+    abc = ArtificialBeeColony(
+      fitness_function=self.fitness_function,
+      space_search=[[0.0, 1.0] for _ in range(7)],
+      population_size=20,
+      max_iterations=50,
+      limit=50,
+      seed=seed,
+    ).start()
+    print("[ABC] Best fitness value (RMSE):", abc.best_fitness)
+    return abc
+
 def gwo_mean_convergence_runs() -> pd.DataFrame:
   """Run GWO on the sheep dataset and plot convergence across runs."""
   estimator = SheepWeightEstimator()
@@ -274,13 +287,15 @@ def analyze_gwo_pso_csa_runs(n_runs: int = 30) -> None:
       "GWO": estimator.run_sheep_gwo(),
       "PSO": estimator.run_sheep_pso(seed=seed),
       "CSA": estimator.run_sheep_csa(seed=seed),
+      "ABC": estimator.run_sheep_abc(seed=seed),
     }
     for name, result in results.items():
-      populations = result.population_history[1:]
+      is_abc = name == "ABC"
+      populations = result.population_history if is_abc else result.population_history[1:]
       for iteration, (best, population) in enumerate(zip(result.fitness_history, populations), 1):
         positions = np.array(population)
         diversity = np.abs(np.median(positions, axis=0) - positions).mean()
-        history.append([name, run, iteration, result.agents_number * (iteration + 1), best, diversity])
+        history.append([name, run, iteration, 20 + 40 * iteration if is_abc else 20 * (iteration + 1), best, diversity])
       final.append([name, run, result.best_fitness, *result.best_position])
     print(f"=== Run {run + 1}/{n_runs} done ===")
 

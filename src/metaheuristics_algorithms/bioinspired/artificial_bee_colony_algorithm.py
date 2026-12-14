@@ -190,12 +190,11 @@ class ArtificialBeeColony:
 
       # Step 2: Onlooker bees choose sources according to their quality.
       probabilities = self._selection_probabilities(fitness)
-      # for _ in range(self.population_size):
-      #   source_id = self._select_source_id(probabilities)
-      #   self._try_neighbor(source_id, population, fitness, trials)
+      for _ in range(self.population_size):
+        source_id = self._random.choices(
+          range(self.population_size), weights=probabilities)[0]
+        self._try_neighbor(source_id, population, fitness, trials)
 
-      # # Step 3: Scouts restart sources that have exceeded the trial limit.
-      # self._send_scouts(population, fitness, trials)
 
       best_id = (
         max(range(self.population_size), key=fitness.__getitem__)
@@ -205,6 +204,9 @@ class ArtificialBeeColony:
       if self._is_better(fitness[best_id], self.best_fitness):
         self.best_fitness = fitness[best_id]
         self.best_position = population[best_id].copy()
+
+      # Scouts restart exhausted sources (best is already saved)
+      self._send_scouts(population, fitness, trials)
 
       self.fitness_history.append(self.best_fitness)
       self.population_history.append(

@@ -27,7 +27,7 @@ def plot_median_iqr(history: pd.DataFrame, output_dir: Path) -> None:
   full.set(yscale="log", xlabel="Objective function evaluations", ylabel="Best-so-far RMSE (kg)")
   full.legend()
   zoom.set(xlim=(40, 420), ylim=(5, 10), xlabel="Objective function evaluations")
-  zoom.set_title("First 20 iterations (RMSE 5-10 kg)")
+  zoom.set_title("Zoom: first 420 evaluations (RMSE 5-10 kg)")
   _save(figure, output_dir, "convergence_median_iqr")
 
 
