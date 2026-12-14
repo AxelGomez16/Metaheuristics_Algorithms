@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from metaheuristics_algorithms.bioinspired import (
+  ArtificialBeeColony,
   CrowSearchAlgorithm,
   GreyWolfOptimizer,
   ParticleSwarmOptimization,
@@ -169,6 +170,27 @@ class SheepWeightEstimator:
 
     return csa
 
+  def run_sheep_abc(self, seed: int | None = None) -> ArtificialBeeColony:
+    space_search = [[0.0, 1.0] for _ in range(7)]
+
+    abc = ArtificialBeeColony(
+      fitness_function=self.fitness_function,
+      space_search=space_search,
+      max_iterations=100,
+      agents_number=20,
+      mode="minimize",
+      limit=100,
+      seed=seed,
+    ).start()
+
+    if abc.best_position is None:
+      raise RuntimeError("ABC did not produce a best position")
+    best_parameters = np.asarray(abc.best_position, dtype=float)
+    print("[ABC] Best coefficients (a1-a7):", best_parameters[:7].tolist())
+    print("[ABC] Best fitness value (RMSE):", abc.best_fitness)
+
+    return abc
+
 def gwo_mean_convergence_runs() -> pd.DataFrame:
   """Run GWO on the sheep dataset and plot convergence across runs."""
   estimator = SheepWeightEstimator()
@@ -201,33 +223,37 @@ def gwo_mean_convergence_runs() -> pd.DataFrame:
   )
   return convergence_statistics
 
-def compare_gwo_pso_csa_convergence_runs(
+def compare_gwo_pso_csa_abc_convergence_runs(
   n_runs: int = 5,
   save_plot: bool = False,
   output_dir: str | Path | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-  """Run GWO, PSO, and CSA on the sheep dataset and plot their convergence together."""
+  """Run GWO, PSO, CSA, and ABC on the sheep dataset and plot their convergence together."""
   estimator = SheepWeightEstimator()
 
   gwo_histories: list[list[float]] = []
   pso_histories: list[list[float]] = []
   csa_histories: list[list[float]] = []
+  abc_histories: list[list[float]] = []
 
   for run in range(n_runs):
     print(f"\n--- Run {run + 1}/{n_runs} ---")
     gwo_result = estimator.run_sheep_gwo()
     pso_result = estimator.run_sheep_pso(seed=42 + run)
     csa_result = estimator.run_sheep_csa(seed=42 + run)
+    abc_result = estimator.run_sheep_abc(seed=42 + run)
 
     gwo_histories.append(gwo_result.fitness_history)
     pso_histories.append(pso_result.fitness_history)
     csa_histories.append(csa_result.fitness_history)
+    abc_histories.append(abc_result.fitness_history)
 
   convergence_statistics = calculate_algorithm_convergence_statistics(
     fitness_histories_by_algorithm={
       "GWO": gwo_histories,
       "PSO": pso_histories,
       "CSA": csa_histories,
+      "ABC": abc_histories,
     },
     optimization_mode="minimize",
   )
@@ -239,18 +265,18 @@ def compare_gwo_pso_csa_convergence_runs(
 
   plot_algorithm_convergence_statistics(
     convergence_statistics=convergence_statistics,
-    title=f"GWO vs. PSO vs. CSA Convergence on Sheep Weight Estimation ({n_runs} runs)",
+    title=f"GWO vs. PSO vs. CSA vs. ABC Convergence on Sheep Weight Estimation ({n_runs} runs)",
     x_axis_label="Iteration",
     y_axis_label="Mean best-so-far RMSE (kg)",
     output_dir=output_dir,
-    filename="gwo_pso_csa_convergence",
+    filename="gwo_pso_csa_abc_convergence",
     save_latex_plot=save_plot,
   )
   return convergence_statistics, results_table
 
 
 if __name__ == "__main__":
-  compare_gwo_pso_csa_convergence_runs(
+  compare_gwo_pso_csa_abc_convergence_runs(
     n_runs=5,
     save_plot=False,
     output_dir=None,

@@ -21,7 +21,7 @@ class ArtificialBeeColony:
     fitness_function: ObjectiveFunction,
     space_search: list[list[float]],
     mode: str = "minimize",
-    population_size: int = 20,
+    agents_number: int = 20,
     max_iterations: int = 100,
     limit: int = 100,
     seed: int | None = None,
@@ -32,7 +32,7 @@ class ArtificialBeeColony:
       fitness_function: Objective function evaluated for each position.
       space_search: Inclusive [lower, upper] bounds for each dimension.
       mode: Whether to minimize or maximize the objective function.
-      population_size: Number of food sources and employed bees.
+      agents_number: Number of food sources (equal to employed bees and onlookers).
       max_iterations: Number of ABC cycles to execute.
       limit: Maximum unsuccessful trials before a source becomes a scout.
       seed: Optional seed for reproducible random results.
@@ -46,8 +46,8 @@ class ArtificialBeeColony:
     if mode not in {"minimize", "maximize"}:
       raise ValueError("mode must be either 'minimize' or 'maximize'")
 
-    if population_size < 2:
-      raise ValueError("population_size must be at least 2")
+    if agents_number < 2:
+      raise ValueError("agents_number must be at least 2")
 
     if max_iterations < 1:
       raise ValueError("max_iterations must be at least 1")
@@ -59,7 +59,7 @@ class ArtificialBeeColony:
     self.space_search = [list(bounds) for bounds in space_search]
     self.dimension = len(space_search)
     self.mode = mode
-    self.population_size = population_size
+    self.agents_number = agents_number
     self.max_iterations = max_iterations
     self.limit = limit
     self._random = random.Random(seed)
@@ -136,6 +136,26 @@ class ArtificialBeeColony:
     total_quality = sum(qualities)
     return [quality / total_quality for quality in qualities]
 
+  def _select_source_id(self, probabilities: list[float]) -> int:
+    """Pick a food source index with roulette-wheel selection."""
+    threshold = self._random.random()
+    cumulative = 0.0
+    for source_id, probability in enumerate(probabilities):
+      cumulative += probability
+      if threshold <= cumulative:
+        return source_id
+    return len(probabilities) - 1
+
+  def _update_best(self, population: list[Position], fitness: list[float]) -> None:
+    """Memorize the best food source found so far."""
+    best_id = (
+      max(range(self.agents_number), key=fitness.__getitem__)
+      if self.is_maximizing
+      else min(range(self.agents_number), key=fitness.__getitem__)
+    )
+    if self._is_better(fitness[best_id], self.best_fitness):
+      self.best_fitness = fitness[best_id]
+      self.best_position = population[best_id].copy()
 
   def _try_neighbor(
     self,
@@ -178,33 +198,28 @@ class ArtificialBeeColony:
     self.iterations = 0
 
     population = [
-      self._random_position() for _ in range(self.population_size)
+      self._random_position() for _ in range(self.agents_number)
     ]
     fitness = [self.fitness_function(position) for position in population]
-    trials = [0] * self.population_size
+    trials = [0] * self.agents_number
 
     for iteration in range(self.max_iterations):
       # Step 1: Employed bees improve the food source assigned to each bee.
-      for source_id in range(self.population_size):
+      for source_id in range(self.agents_number):
         self._try_neighbor(source_id, population, fitness, trials)
 
       # Step 2: Onlooker bees choose sources according to their quality.
       probabilities = self._selection_probabilities(fitness)
-      # for _ in range(self.population_size):
-      #   source_id = self._select_source_id(probabilities)
-      #   self._try_neighbor(source_id, population, fitness, trials)
+      for _ in range(self.agents_number):
+        source_id = self._select_source_id(probabilities)
+        self._try_neighbor(source_id, population, fitness, trials)
 
-      # # Step 3: Scouts restart sources that have exceeded the trial limit.
-      # self._send_scouts(population, fitness, trials)
+      # Step 3: Memorize the best source before scouts can discard it.
+      self._update_best(population, fitness)
 
-      best_id = (
-        max(range(self.population_size), key=fitness.__getitem__)
-        if self.is_maximizing
-        else min(range(self.population_size), key=fitness.__getitem__)
-      )
-      if self._is_better(fitness[best_id], self.best_fitness):
-        self.best_fitness = fitness[best_id]
-        self.best_position = population[best_id].copy()
+      # Step 4: Scouts restart sources that have exceeded the trial limit.
+      self._send_scouts(population, fitness, trials)
+      self._update_best(population, fitness)
 
       self.fitness_history.append(self.best_fitness)
       self.population_history.append(
